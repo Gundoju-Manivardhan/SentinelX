@@ -5,10 +5,12 @@ import {
   getFeedbackStats,
 } from '../services/threatIntelligence/feedbackLoop.js';
 import { logger } from '../utils/logger.js';
+import { apiLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
+const limiter = apiLimiter;
 
-router.post('/', (req: Request, res: Response): void => {
+router.post('/', limiter, (req: Request, res: Response): void => {
   try {
     const { analysisId, isPhishing, note } = req.body as {
       analysisId?: unknown;
@@ -37,7 +39,7 @@ router.post('/', (req: Request, res: Response): void => {
   }
 });
 
-router.get('/stats', (_req: Request, res: Response): void => {
+router.get('/stats', limiter, (_req: Request, res: Response): void => {
   try {
     const db = getDb();
     res.json(getFeedbackStats(db));

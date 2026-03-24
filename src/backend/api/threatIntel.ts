@@ -7,10 +7,10 @@ import {
 } from '../services/threatIntelligence/threatDb.js';
 import type { ThreatIntelEntry } from '../db/schema.js';
 import { logger } from '../utils/logger.js';
-import { createRateLimiter } from '../middleware/rateLimiter.js';
+import { apiLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
-const limiter = createRateLimiter(60);
+const limiter = apiLimiter;
 
 router.get('/', limiter, (_req: Request, res: Response): void => {
   try {

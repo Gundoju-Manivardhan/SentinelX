@@ -16,11 +16,11 @@ import { analyzeImages } from '../services/analysis/imageAnalysis.js';
 import { analyzeLinks } from '../services/analysis/linkAnalysis.js';
 import { hashContent } from '../utils/crypto.js';
 import { logger } from '../utils/logger.js';
-import { createRateLimiter } from '../middleware/rateLimiter.js';
+import { apiLimiter, analysisLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
-const limiter = createRateLimiter(30);   // 30 requests per minute per IP
-const strictLimiter = createRateLimiter(10); // 10 for the heavy analysis endpoint
+const limiter = apiLimiter;
+const strictLimiter = analysisLimiter;
 
 router.post('/analyze', strictLimiter, async (req: Request, res: Response): Promise<void> => {
   try {
