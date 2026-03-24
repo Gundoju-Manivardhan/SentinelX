@@ -76,7 +76,7 @@ function extractLinksFromHtml(html: string): Array<{ url: string; displayText: s
   let match: RegExpExecArray | null;
   while ((match = anchorRegex.exec(html)) !== null) {
     const url = match[1].trim();
-    const displayText = match[2].replace(/<[^>]+>/g, '').trim();
+    const displayText = match[2].replace(/</g, ' ').replace(/>/g, ' ').replace(/\s+/g, ' ').trim();
     links.push({ url, displayText });
   }
   return links;

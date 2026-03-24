@@ -16,10 +16,13 @@ import { analyzeImages } from '../services/analysis/imageAnalysis.js';
 import { analyzeLinks } from '../services/analysis/linkAnalysis.js';
 import { hashContent } from '../utils/crypto.js';
 import { logger } from '../utils/logger.js';
+import { createRateLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
+const limiter = createRateLimiter(30);   // 30 requests per minute per IP
+const strictLimiter = createRateLimiter(10); // 10 for the heavy analysis endpoint
 
-router.post('/analyze', async (req: Request, res: Response): Promise<void> => {
+router.post('/analyze', strictLimiter, async (req: Request, res: Response): Promise<void> => {
   try {
     const { rawEmail, emailData } = req.body as {
       rawEmail?: string;
@@ -154,7 +157,7 @@ router.post('/analyze', async (req: Request, res: Response): Promise<void> => {
   }
 });
 
-router.get('/analysis/:id', (req: Request, res: Response): void => {
+router.get('/analysis/:id', limiter, (req: Request, res: Response): void => {
   try {
     const db = getDb();
     const row = db
@@ -171,7 +174,7 @@ router.get('/analysis/:id', (req: Request, res: Response): void => {
   }
 });
 
-router.get('/analyses', (req: Request, res: Response): void => {
+router.get('/analyses', limiter, (req: Request, res: Response): void => {
   try {
     const db = getDb();
     const page = Math.max(1, parseInt(String(req.query['page'] ?? '1'), 10));

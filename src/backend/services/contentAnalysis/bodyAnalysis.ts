@@ -45,7 +45,7 @@ function extractHtmlLinks(html: string): Array<{ href: string; text: string }> {
   const anchorRegex = /<a\s[^>]*href=["']([^"']+)["'][^>]*>(.*?)<\/a>/gi;
   let match: RegExpExecArray | null;
   while ((match = anchorRegex.exec(html)) !== null) {
-    links.push({ href: match[1], text: match[2].replace(/<[^>]+>/g, '').trim() });
+    links.push({ href: match[1], text: match[2].replace(/</g, ' ').replace(/>/g, ' ').replace(/\s+/g, ' ').trim() });
   }
   return links;
 }

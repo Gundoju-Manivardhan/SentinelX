@@ -7,10 +7,12 @@ import {
 } from '../services/threatIntelligence/threatDb.js';
 import type { ThreatIntelEntry } from '../db/schema.js';
 import { logger } from '../utils/logger.js';
+import { createRateLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
+const limiter = createRateLimiter(60);
 
-router.get('/', (_req: Request, res: Response): void => {
+router.get('/', limiter, (_req: Request, res: Response): void => {
   try {
     const db = getDb();
     const rows = db
@@ -26,7 +28,7 @@ router.get('/', (_req: Request, res: Response): void => {
   }
 });
 
-router.post('/', (req: Request, res: Response): void => {
+router.post('/', limiter, (req: Request, res: Response): void => {
   try {
     const body = req.body as Partial<ThreatIntelEntry>;
     if (!body.indicator || !body.indicatorType || !body.threatType) {
@@ -56,7 +58,7 @@ router.post('/', (req: Request, res: Response): void => {
   }
 });
 
-router.get('/stats', (_req: Request, res: Response): void => {
+router.get('/stats', limiter, (_req: Request, res: Response): void => {
   try {
     const db = getDb();
     res.json(getThreatStats(db));
@@ -66,7 +68,7 @@ router.get('/stats', (_req: Request, res: Response): void => {
   }
 });
 
-router.get('/check/:indicator', (req: Request, res: Response): void => {
+router.get('/check/:indicator', limiter, (req: Request, res: Response): void => {
   try {
     const indicator = decodeURIComponent(req.params['indicator'] ?? '');
     const type = (req.query['type'] as 'email' | 'domain' | 'url' | 'ip') ?? 'domain';
