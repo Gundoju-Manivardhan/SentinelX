@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+sentinelx.db
+sentinelx.db-shm
+sentinelx.db-wal
