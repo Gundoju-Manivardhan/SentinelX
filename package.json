@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
+    "test": "tsx src/tests/runner.ts",
     "server": "tsx src/backend/server.ts",
     "dev:backend": "tsx --watch src/backend/server.ts",
     "dev:all": "concurrently \"npm run dev\" \"npm run dev:backend\""
